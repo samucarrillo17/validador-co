@@ -1,0 +1,79 @@
+{
+  "name": "validador-co",
+  "version": "0.1.0",
+  "description": "Validadores de documentos colombianos (NIT, cédula, placa, celular) sin dependencias, con esquemas opcionales de Zod 4.",
+  "license": "MIT",
+  "author": "SAMUEL CARRILLO ",
+  "repository": {
+    "type": "git",
+    "url": "origin https://github.com/samucarrillo17/validador-co.git"
+  },
+  "homepage": "https://github.com/samucarrillo17/validador-co/blob/main/README.md",
+  "bugs": {
+    "url": "https://github.com/samucarrillo17/validador-co/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./zod": {
+      "import": {
+        "types": "./dist/zod.d.ts",
+        "default": "./dist/zod.js"
+      },
+      "require": {
+        "types": "./dist/zod.d.cts",
+        "default": "./dist/zod.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "peerDependencies": {
+    "zod": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "zod": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "tsup": "^8.0.0",
+    "typescript": "^5.4.0",
+    "vitest": "^2.0.0",
+    "zod": "^4.0.0"
+  },
+  "keywords": [
+    "colombia",
+    "nit",
+    "cedula",
+    "placa",
+    "celular",
+    "validacion",
+    "zod",
+    "react-hook-form"
+  ]
+}
