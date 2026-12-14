@@ -1,6 +1,10 @@
-# Validador-co
+# validador-co
 
-Validadores de documentos colombianos, sin dependencias: **NIT** (con dígito de verificación), **cédula**, **placa**, **celular** y **teléfono fijo**. Incluye esquemas opcionales para **Zod** con mensajes de error en español.
+Validadores y formato para documentos colombianos, sin dependencias: **NIT** (con dígito de verificación), **cédula**, **placa**, **celular** y **teléfono fijo**.
+
+Funciona en Node y en el navegador (Express, NestJS, Next.js, React, etc.), con esquemas opcionales de **Zod 4** y decoradores para **NestJS**.
+
+📖 **Documentación completa, ejemplos por framework y demo:** [validador-co](https://validador-co.vercel.app/)
 
 ## Qué hace y qué NO hace
 
@@ -11,12 +15,8 @@ Valida **formato y coherencia** (por ejemplo, que el dígito de verificación de
 ## Instalación
 
 ```bash
-pnpm add validador-co
-# opcional, para los esquemas (requiere Zod 4):
-pnpm add zod@^4
+npm install validador-co
 ```
-
-> Los esquemas de `validador-co/zod` están hechos para **Zod 4**. Las funciones del núcleo (`validador-co`) no dependen de Zod y funcionan con cualquier versión.
 
 ## Uso básico
 
@@ -31,82 +31,68 @@ validarNIT("800.197.268-4");
 validarNIT("800197268-5");
 // { valido: false, error: "El dígito de verificación no coincide (debería ser 4)" }
 
-validarCedula("1.234.567.890"); // { valido: true, numero: "1234567890", formateado: "1.234.567.890" }
+validarCedula("1.128.124.030"); // { valido: true, numero: "1128124030", formateado: "1.128.124.030" }
 validarPlaca("abc12d");         // { valido: true, tipo: "moto", placa: "ABC12D" }
-validarCelular("+57 300 123 4567"); // { valido: true, numero: "3001234567", formateado: "300 123 4567" }
+validarCelular("+57 300 423 7449"); // { valido: true, numero: "3004237449", formateado: "300 423 7449" }
 validarFijo("6012345678");      // { valido: true, tipo: "nacional", ... }
 ```
 
-Otras utilidades: `calcularDV(base)`, `formatearNIT`, `formatearCedula`, `formatearCelular`.
+> **NIT:** el dígito de verificación se separa con guion (`900123456-7`).
 
-## Con React Hook Form
+## Guardar el valor limpio
 
-Sin Zod, usando `validate`:
+Para mostrar usa el valor **formateado**; para guardar en la base de datos y enviar al backend, el valor **limpio** (sin puntos ni espacios):
 
-```tsx
-<input
-  {...register("nit", {
-    validate: (v) => validarNIT(v).valido || "NIT inválido",
-  })}
-/>
+```ts
+import { normalizarCedula, normalizarCelular, normalizarNIT, normalizarPlaca } from "validador-co";
+
+normalizarCedula("1.128.124.030");     // "1128124030"
+normalizarCelular("+57 300 423 7449"); // "3004237449"
+normalizarNIT("800.197.268-4");        // "800197268-4"
+normalizarPlaca("abc-123");            // "ABC123"
 ```
 
-Mejor aún, mostrando el mensaje específico:
+Si el valor no es válido, se devuelve sin cambios. Son útiles, por ejemplo, con `@Transform` de `class-transformer` en un DTO de Nest.
 
-```tsx
-validate: (v) => {
-  const r = validarNIT(v);
-  return r.valido || r.error;
-}
-```
+## Con Zod 4 (opcional)
 
-Con `useForm({ mode: "onChange" })` se valida mientras se escribe.
-
-## Con Zod
+Necesitas `zod@^4` instalado.
 
 ```ts
 import { z } from "zod";
 import { nitSchema, cedulaSchema, placaSchema, celularSchema } from "validador-co/zod";
 
-const schema = z.object({
-  nit: nitSchema,
-  cedula: cedulaSchema,
-  placa: placaSchema,
-  celular: celularSchema,
-});
+const schema = z.object({ nit: nitSchema, cedula: cedulaSchema, placa: placaSchema, celular: celularSchema });
 ```
 
-Y con React Hook Form:
+## Con NestJS (opcional)
 
-```tsx
-import { zodResolver } from "@hookform/resolvers/zod";
+Necesitas `class-validator@^0.14` instalado.
 
-const form = useForm({ resolver: zodResolver(schema), mode: "onChange" });
+```ts
+import { EsCedula, EsNIT, EsCelular } from "validador-co/class-validator";
+
+export class CrearClienteDto {
+  @EsCedula() cedula: string;
+  @EsNIT() nit: string;
+  @EsCelular() celular: string;
+}
 ```
 
-Esquemas disponibles: `nitSchema`, `nitOpcionalDVSchema`, `cedulaSchema`, `placaSchema`, `celularSchema`, `fijoSchema`. Todos recortan espacios antes de validar.
+Decoradores disponibles: `@EsCedula()`, `@EsNIT()`, `@EsCelular()`, `@EsFijo()` y `@EsPlaca()`.
 
 ## Reglas
 
-- **NIT:** base de 6 a 15 dígitos y dígito de verificación separado por guion. Algoritmo oficial de la DIAN (pesos 3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67, 71; módulo 11). Los tests incluyen NIT reales (DIAN, Ecopetrol, Bancolombia).
+- **NIT:** base de 6 a 15 dígitos y dígito de verificación separado por guion. Algoritmo oficial de la DIAN (módulo 11). Los tests incluyen NIT reales (DIAN, Ecopetrol, Bancolombia).
 - **Cédula:** 6 a 10 dígitos, sin ceros a la izquierda y sin repetir el mismo dígito.
 - **Placa:** carro `ABC123` y moto `ABC12D`.
 - **Celular:** 10 dígitos que empiezan por 3; acepta `+57`, `57` y `0057`.
 - **Fijo:** 7 dígitos, o 10 con indicativo `60X`.
 
-## Desarrollo
-
-```bash
-npm install
-npm test
-npm run build
-```
-
 ## Ideas para contribuir
 
 - Cédula de extranjería, NUIP, PPT y otros documentos.
 - Más tipos de placa (remolques, diplomáticas, etc.).
-- Hook o componente de React que formatee mientras se escribe.
 - Más casos de prueba con NIT reales.
 
 ## Licencia

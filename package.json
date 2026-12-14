@@ -1,12 +1,12 @@
 {
   "name": "validador-co",
-  "version": "0.1.0",
-  "description": "Validadores de documentos colombianos (NIT, cédula, placa, celular) sin dependencias, con esquemas opcionales de Zod 4.",
+  "version": "0.2.0",
+  "description": "Validadores y formato para documentos colombianos (NIT, cédula, placa, celular y fijo), sin dependencias. Incluye esquemas de Zod 4 y decoradores para NestJS.",
   "license": "MIT",
-  "author": "SAMUEL CARRILLO ",
+  "author": "SAMUEL CARRILLO",
   "repository": {
     "type": "git",
-    "url": "origin https://github.com/samucarrillo17/validador-co.git"
+    "url": "https://github.com/samucarrillo17/validador-co.git"
   },
   "homepage": "https://github.com/samucarrillo17/validador-co/blob/main/README.md",
   "bugs": {
@@ -44,6 +44,16 @@
         "default": "./dist/zod.cjs"
       }
     },
+    "./class-validator": {
+      "import": {
+        "types": "./dist/class-validator.d.ts",
+        "default": "./dist/class-validator.js"
+      },
+      "require": {
+        "types": "./dist/class-validator.d.cts",
+        "default": "./dist/class-validator.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -53,14 +63,19 @@
     "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "peerDependencies": {
+    "class-validator": "^0.14.0",
     "zod": "^4.0.0"
   },
   "peerDependenciesMeta": {
+    "class-validator": {
+      "optional": true
+    },
     "zod": {
       "optional": true
     }
   },
   "devDependencies": {
+    "class-validator": "^0.14.4",
     "tsup": "^8.0.0",
     "typescript": "^5.4.0",
     "vitest": "^2.0.0",
@@ -73,7 +88,10 @@
     "placa",
     "celular",
     "validacion",
+    "formato",
     "zod",
-    "react-hook-form"
+    "react-hook-form",
+    "nestjs",
+    "class-validator"
   ]
 }
