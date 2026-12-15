@@ -1,6 +1,6 @@
 {
   "name": "validador-co",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Validadores y formato para documentos colombianos (NIT, cédula, placa, celular y fijo), sin dependencias. Incluye esquemas de Zod 4 y decoradores para NestJS.",
   "license": "MIT",
   "author": "SAMUEL CARRILLO",
