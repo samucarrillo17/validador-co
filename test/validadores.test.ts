@@ -103,6 +103,7 @@ describe("Placa", () => {
     expect(validarPlaca("abc12d")).toMatchObject({ valido: true, tipo: "moto", placa: "ABC12D" });
     expect(validarPlaca("ABC-123")).toMatchObject({ valido: true, tipo: "carro" });
     expect(validarPlaca(" abc 123 ")).toMatchObject({ valido: true, tipo: "carro" });
+    expect(validarPlaca("IFR83")).toMatchObject({ valido: true, tipo: "moto" });
   });
 
   it("rechaza formatos inválidos", () => {
