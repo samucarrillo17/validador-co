@@ -63,7 +63,7 @@
     "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "peerDependencies": {
-    "class-validator": "^0.14.0",
+    "class-validator": "^0.14.0 || ^0.15.0",
     "zod": "^4.0.0"
   },
   "peerDependenciesMeta": {
